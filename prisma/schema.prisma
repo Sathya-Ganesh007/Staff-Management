@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Staff {
+  id          String       @id @default(cuid())
+  name        String
+  phone       String
+  role        StaffRole
+  baseSalary  Float
+  joiningDate DateTime
+  createdAt   DateTime     @default(now())
+  attendance  Attendance[]
+  payments    Payment[]
+  deductions  Deduction[]
+  allowances  Allowance[]
+  loans       Loan[]
+}
+
+enum StaffRole {
+  HOURLY
+  MONTHLY
+}
+
+model Attendance {
+  id            String           @id @default(cuid())
+  staffId       String
+  date          DateTime         @db.Date
+  status        AttendanceStatus @default(PRESENT)
+  punchIn       DateTime?
+  punchOut      DateTime?
+  overtimeHours Float            @default(0)
+  lessHours     Float            @default(0)
+  staff         Staff            @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, date])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  PAID_LEAVE
+}
+
+model Payment {
+  id          String      @id @default(cuid())
+  staffId     String
+  amount      Float
+  date        DateTime
+  description String?
+  type        PaymentType
+  staff       Staff       @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
+
+enum PaymentType {
+  SALARY
+  ADVANCE
+  BONUS
+}
+
+model Deduction {
+  id          String        @id @default(cuid())
+  staffId     String
+  amount      Float
+  date        DateTime
+  type        DeductionType
+  description String?
+  staff       Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
+
+enum DeductionType {
+  PF
+  ESI
+  OTHER
+}
+
+model Allowance {
+  id          String        @id @default(cuid())
+  staffId     String
+  amount      Float
+  date        DateTime
+  type        AllowanceType
+  description String?
+  staff       Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
+
+enum AllowanceType {
+  BONUS
+  ALLOWANCE
+}
+
+model Loan {
+  id          String   @id @default(cuid())
+  staffId     String
+  amount      Float
+  date        DateTime
+  paidAmount  Float    @default(0)
+  description String?
+  staff       Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
